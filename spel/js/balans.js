@@ -7,13 +7,13 @@
 // ---------- klomaskinens mått (bildpunkter) och känslan ----------
 export const LADA = {
   b: 172, h: 150, vagg: 137, kant: 62, min: 13, max: 157, hem: 34, lucka: 154, uppe: 14,          // bredd, höjd, luckans vägg och klons gränser
-  arm: 17, kropp: 9, siktfart: 84, siktgas: 420, nerfart: 118, uppfart: 92, barfart: 58, bargas: 230, // mått och fart
-  dampning: 0.85, tal: [0, 0.34], slit: 5.4, sjalv: 7,                                            // gunget: hur mycket greppet tål och hur fort det glider
+  arm: 17, kropp: 9, siktfart: 84, siktgas: 420, nerfart: 118, uppfart: 92, barfart: 58, bargas: 130, // mått och fart
+  dampning: 0.85, tal: [0, 0.34], slit: 4, sjalv: 3,                                            // gunget: hur mycket greppet tål och hur fort det glider
 };
-// rack = hur snett man får träffa. Alla klor vinns med spelets mynt, ingen säljs för pengar
+// rack = hur snett man får träffa, plan = så snett utan att greppet blir lösare. Alla klor vinns med spelets mynt, ingen säljs för pengar
 export const KLOR = {
-  massing: { halv: 15, rack: 9 }, bred: { halv: 18, rack: 12 }, gummi: { halv: 15, rack: 9.5, tal: 0.05 },
-  magnet: { halv: 15, rack: 9, magnet: 7 }, fjader: { halv: 15, rack: 9.5, gung: 0.85, fart: 1.15 }, tvilling: { halv: 23, rack: 17, antal: 2, tal: 0.02 },
+  massing: { halv: 15, rack: 9 }, bred: { halv: 17, rack: 13, plan: 2 }, gummi: { halv: 15, rack: 9.5, tal: 0.05 },
+  magnet: { halv: 15, rack: 9, magnet: 7 }, fjader: { halv: 15, rack: 9.5, gung: 0.85, fart: 1.15 }, tvilling: { halv: 23, rack: 19, plan: 11, antal: 2 },
 };
 
 // ---------- gosedjuren: åtta familjer med tolv var, och en resenär i veckan ----------
@@ -30,7 +30,7 @@ export const RESENARER = 8;                                                     
 // ---------- hyllan: allt man köper för mynt ----------
 // s = stjärnan för första köpet, d = stjärnor mellan köpen, max = antal köp, tid = sekunder att laga första gången
 export const MASKINER = {
-  klassisk: { s: 0, d: 13, max: 12, tid: 0, sal: 0 }, kula: { s: 3, d: 11, max: 13, tid: 60, sal: 0 }, torn: { s: 18, d: 12, max: 12, tid: 600, sal: 0 },
+  klassisk: { s: 0, d: 13, max: 12, tid: 0, sal: 0 }, kula: { s: 0, d: 11, max: 13, tid: 60, sal: 0 }, torn: { s: 18, d: 12, max: 12, tid: 600, sal: 0 },
   flipper: { s: 30, d: 13, max: 11, tid: 600, sal: 0 }, neon: { s: 46, d: 12, max: 11, tid: 2700, sal: 1 }, hockey: { s: 58, d: 13, max: 9, tid: 2700, sal: 1 },
   ankor: { s: 80, d: 11, max: 9, tid: 7200, sal: 1 }, foto: { s: 85, d: 12, max: 8, tid: 7200, sal: 1 }, vinter: { s: 108, d: 10, max: 8, tid: 21600, sal: 2 },
   dans: { s: 122, d: 10, max: 7, tid: 7200, sal: 2 }, djup: { s: 138, d: 9, max: 6, tid: 21600, sal: 3 }, hjul: { s: 166, d: 7, max: 4, tid: 21600, sal: 4 },
@@ -53,24 +53,24 @@ export const KOPRAD = RAD, SISTA = RAD.length, KOP = {}; for (const q of RAD) (K
 export const topp = (k) => ALLT[k].max + (BORJAR[k] || 0);
 
 // ---------- inkomsten och priserna ----------
-export const INKOMST = 30, VAXT = 1.031;                                               // mynt i minuten från början och ökningen per stjärna
+export const INKOMST = 300, VAXT = 1.031;                                               // mynt i minuten från början och ökningen per stjärna
 export const inkomstVid = (i) => INKOMST * VAXT ** i;
 export const okning = (k, n) => { const q = KOP[k]?.[n]; return q ? inkomstVid(q.i + 1) - inkomstVid(q.i) : 0; };
 export const MINUTER = (i) => Math.min(11.4, 2.2 + i * 0.112);                          // priset i minuters inkomst: billigt först, sedan jämnt
 const RUBBAT = [1, 0.86, 1.12, 0.94, 1.06];                                            // så att priserna på hyllan inte är likadana
 export function jamnt(x) { if (x < 100) return Math.round(x / 5) * 5; const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; }
-export function pris(k, n) { const q = KOP[k]?.[n]; return q ? (q.i === 0 ? 60 : jamnt(inkomstVid(q.i) * MINUTER(q.i) * RUBBAT[q.i % 5])) : Infinity; }
+export function pris(k, n) { const q = KOP[k]?.[n]; return q ? (q.i === 0 ? 600 : jamnt(inkomstVid(q.i) * MINUTER(q.i) * RUBBAT[q.i % 5])) : Infinity; }
 
 // ---------- vad man tjänar (allt i minuters inkomst) ----------
-export const LON = { vinst: 0.4, ny: 0.9, guld: 2, onskan: 1.1, uppdrag: 0.8, familj: 5, torn: 0.3, tornmal: 0.12, anka: 0.045, tavling: 1.6, resenar: 3, fest: 4 };
+export const LON = { vinst: 0.4, ny: 0.9, guld: 2, onskan: 1.1, uppdrag: 0.8, familj: 5, torn: 0.3, tornmal: 0.12, anka: 0.03, tavling: 1.6, resenar: 3, fest: 4 };
 export const LAGER = { sek: 150, borta: 1800, okning: 0.3, max: 6 };                   // en dubblett i en maskin lockar gäster så länge
 export const BORTA = { timmar: 4, chef: 8, minuter: 3.4, tak: 10 };                    // lådorna fylls på fyra timmar och ger då så många minuters inkomst
 export const HYLLBONUS = 0.002;                                                        // varje nytt gosedjur på hyllan höjer inkomsten så här mycket
 
 // ---------- nivåerna, salarna och det som öppnar ----------
-export const NIVAER = [0, 6, 16, 28, 44, 64, 84, 114, 142, 170];
+export const NIVAER = [0, 6, 16, 28, 44, 64, 84, 108, 142, 170];
 export const nivaVid = (s) => { let n = 1; while (n < NIVAER.length && s >= NIVAER[n]) n++; return n; };
-export const SALAR = [0, 46, 108, 138, 166];
+export const SALAR = [0, 31, 96, 138, 166];
 export const OPPNAR = { onskan: 9, uppdrag: 5, hylla: 1, vanner: 36, tavling: 54, sy: 98, fest: 121 };
 
 // ---------- väntan och hoppen ----------
@@ -98,11 +98,11 @@ export const SYTT = { tyg: 5, max: 12, perDubblett: 1 };
 export const ONSKAN = { vila: 75, borjar: 20 };
 export const FEST = { dag: 6, poang: [120, 260, 420] };                                // varje lördag från nivå 8: tävling, torn och ankor räknas ihop
 export const TORN = { bollar: 3, djur: 6 };
-export const ANKOR = { sek: 30, skott: 0.28 };
+export const ANKOR = { sek: 30, skott: 0.28, tak: 60 };
 
 // ---------- köpen för riktiga pengar. Greppet och försöken säljs aldrig ----------
 export const KOPEN = {
-  starter: { juvel: 60, maskin: 'korsbar', matta: 1 }, goldenclaw: { inkomst: 0.25 }, nightmanager: { timmar: 8 }, themerooms: { tapet: ['bubblor', 'godis', 'dack'] },
+  starter: { juvel: 60, maskin: 'korsbar' }, goldenclaw: { inkomst: 0.25 }, nightmanager: { timmar: 8 }, themerooms: { tapet: ['bubblor', 'godis', 'dack'] },
   gemjar: { juvel: 150 }, wholepier: { ger: ['goldenclaw', 'nightmanager', 'themerooms'] },
 };
 export const KORSBARSBONUS = 0.05;                                                     // Cherry Claws del av inkomsten

@@ -119,12 +119,12 @@ export class Hall {
   taUppdrag(i) { const u = this.S.uppdrag.lista[i]; if (!u || u.tagen || u.n < u.till) return null; u.tagen = 1; return { mynt: this.farMynt(this.minuter(B.LON.uppdrag), 'uppdrag'), juvel: this.farJuvel(B.JUVEL.uppdrag, 'uppdrag') }; }
   get uppdragKlara() { return this.oppet('uppdrag') ? this.S.uppdrag.lista.filter((u) => u.n >= u.till && !u.tagen).length : 0; }
   gavaKlar(nu = Date.now()) { return this.S.gava.dag !== dagNr(nu); }
-  gavan(nr = this.S.gava.nr) { const g = B.GAVOR[nr % 7], b = 1 + Math.min(B.SVIT.max, this.S.gava.svit * B.SVIT.per); return { mynt: g.m ? this.minuter(g.m * b) : 0, juvel: g.j || 0 }; }
+  gavan(nr = this.S.gava.nr) { const g = B.GAVOR[nr % 7], G = this.S.gava, b = 1 + Math.min(B.SVIT.max, (G.svit + Math.max(0, nr - G.nr)) * B.SVIT.per); return { mynt: g.m ? this.minuter(g.m * b) : 0, juvel: g.j || 0 }; }
   taGava(nu = Date.now()) { if (!this.gavaKlar(nu)) return null; const G = this.S.gava, g = this.gavan(); G.dag = dagNr(nu); G.nr++; G.svit++; if (g.mynt) this.farMynt(g.mynt, 'gava'); if (g.juvel) this.farJuvel(g.juvel, 'gava'); return g; }
 
   // ---------- tornet, ankorna, tävlingen och festen ----------
   tornklart(vinster) { const m = this.farMynt(this.minuter(B.LON.torn), 'torn'); this.gor('torn'); return { mynt: m, djur: vinster.map((d) => this.vann(d, { spel: 'torn' })) }; }
-  ankorklart(antal) { this.gor('ankor'); return { mynt: this.farMynt(this.minuter(Math.min(1.5, antal * B.LON.anka)), 'ankor') }; }
+  ankorklart(antal) { this.gor('ankor'); return { mynt: this.farMynt(this.minuter(Math.min(B.ANKOR.tak, antal) * B.LON.anka), 'ankor') }; }
   get regel() { return B.TAVLING.regler[veckoNr() % B.TAVLING.regler.length]; }
   // l = det som vanns på tio grepp: [{id, tung, hall}]
   tavlingspoang(l, regel = this.regel) { if (regel === 'olika') return new Set(l.map((d) => d.id)).size; if (regel === 'familj') { const a = {}; for (const d of l) a[delar(d.id).f] = (a[delar(d.id).f] || 0) + 1; return Math.max(0, ...Object.values(a)); } if (regel === 'tunga') return l.reduce((s, d) => s + (d.tung ? 2 : 1), 0); return l.reduce((s, d) => s + (d.hall > 0.6 ? 2 : 1), 0); }
@@ -142,9 +142,9 @@ export class Hall {
   agerUts(slag, k) { return B.UTSEENDEN[slag][k] === 0 || this.S.ager.includes(`${slag}.${k}`) || (slag === 'skal' && k === 'guld' && this.ager('goldenclaw')) || (slag === 'tapet' && B.KOPEN.themerooms.tapet.includes(k) && this.ager('themerooms')); }
   kopUts(slag, k) { if (this.agerUts(slag, k)) { this.S[slag] = k; return true; } const p = B.UTSEENDEN[slag][k]; if (!p || !this.betalaJuvel(p, 'utseende')) return false; this.S.ager.push(`${slag}.${k}`); this.S[slag] = k; return true; }
   kopRusning() { if (this.S.rusning > 0 || !this.betalaJuvel(B.RUSNING.pris, 'rusning')) return false; this.S.rusning = B.RUSNING.vinster; return true; }
-  kopKorsbar() { if (this.S.har.korsbar || !this.betalaJuvel(B.KORSBAR, 'korsbar')) return false; this.S.har.korsbar = 1; this.rakna(); return true; }
+  kopKorsbar() { if (this.S.har.korsbar || !this.betalaJuvel(B.KORSBAR, 'korsbar')) return false; this.S.har.korsbar = this.S.korsbarKopt = 1; this.rakna(); return true; }
 
   // ---------- köpen för riktiga pengar ----------
   ager(k) { return this.S.kopt.includes(k) || (B.KOPEN.wholepier.ger.includes(k) && this.S.kopt.includes('wholepier')); }
-  levererat(k) { const K = B.KOPEN[k]; if (!K) return; if (k !== 'gemjar' && !this.S.kopt.includes(k)) this.S.kopt.push(k); if (K.juvel) this.farJuvel(K.juvel, 'kop'); if (K.maskin) this.S.har.korsbar = 1; if (k === 'starter' && !this.S.ager.includes('matta.rod')) this.S.ager.push('matta.rod'); if (k === 'goldenclaw' || k === 'wholepier') this.S.skal = 'guld'; if (k === 'themerooms' || k === 'wholepier') this.S.tapet = 'bubblor'; this.rakna(); this.sag('levererat', { k }); }
+  levererat(k) { const K = B.KOPEN[k]; if (!K) return; if (k !== 'gemjar' && !this.S.kopt.includes(k)) this.S.kopt.push(k); if (K.juvel) this.farJuvel(K.juvel, 'kop'); if (K.maskin) { if (this.S.har.korsbar && this.S.korsbarKopt) this.farJuvel(B.KORSBAR, 'kop'); this.S.korsbarKopt = 0; this.S.har.korsbar = 1; } if (k === 'goldenclaw' || k === 'wholepier') this.S.skal = 'guld'; if (k === 'themerooms' || k === 'wholepier') this.S.tapet = 'bubblor'; this.rakna(); this.sag('levererat', { k }); }
 }

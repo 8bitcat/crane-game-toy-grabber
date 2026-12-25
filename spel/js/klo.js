@@ -54,7 +54,7 @@ export class Maskin {
   ta() {
     const K = this.klo, nara = this.djur.map((d) => ({ d, dx: Math.abs(d.x - this.x), magnet: K.magnet && d.spanne ? K.magnet : 0 })).filter((q) => q.d.y - this.y < LADA.arm + 11 && q.d.y > this.y && q.dx <= K.rack + q.magnet).sort((p, q) => p.dx - p.magnet - (q.dx - q.magnet)).slice(0, K.antal || 1);
     this.tag = nara.map((q) => q.d); if (!nara.length) { this.sag('tom'); return; }
-    this.grepp = Math.min(...nara.map((q) => Math.max(0.06, 1 - 0.9 * (Math.max(0, q.dx - q.magnet) / K.rack) ** 1.2 - (q.d.tung ? K.tungt ?? 0.14 : 0)))); this.hall = 0.12 + this.grepp * 0.88; for (const q of nara) q.d.sned = q.d.x - this.x; this.sag('tog', { grepp: this.grepp, antal: nara.length });
+    this.grepp = Math.min(...nara.map((q) => Math.max(0.06, 1 - 0.9 * (Math.max(0, q.dx - q.magnet - (K.plan || 0)) / (K.rack - (K.plan || 0))) ** 1.2 - (q.d.tung ? K.tungt ?? 0.14 : 0)))); this.hall = 0.12 + this.grepp * 0.88; for (const q of nara) q.d.sned = q.d.x - this.x; this.sag('tog', { grepp: this.grepp, antal: nara.length });
   }
   // priset glider när klon gungar mer än greppet tål. Mätaren visar exakt det här talet
   slit(dt, k) {

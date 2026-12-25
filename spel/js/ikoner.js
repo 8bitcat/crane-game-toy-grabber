@@ -24,7 +24,7 @@ const R = {
 };
 export const ikonbild = (k) => bild(`ik:${k}`, 18, 18, (A) => { R[k]({ __proto__: A, satt: (x, y, c, a) => A.satt(x + 1, y + 1, c, a), las: (x, y) => A.las(x + 1, y + 1) }); A.kontur(); });
 // en duk att lägga i sidan. s = bildpunkternas storlek i skärmpunkter
-export function rit(b, s = 2, klass = '') { const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); c.style.width = b.width * s + 'px'; c.style.height = b.height * s + 'px'; if (klass) c.className = klass; c.setAttribute('aria-hidden', 'true'); return c; }
+export function rit(b, s = 2, klass = '') { s = Math.max(1, Math.round(s)); const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); c.style.width = b.width * s + 'px'; c.style.height = b.height * s + 'px'; if (klass) c.className = klass; c.setAttribute('aria-hidden', 'true'); return c; }
 export const ikon = (k, s = 2, klass = 'ik') => rit(ikonbild(k), s, klass);
 // ikoner mitt i text: «[mynt] 40» → bild + 40
 export function medIkoner(el, text, s = 1) { el.textContent = ''; for (const d of String(text).split(/(\[[a-z]+\])/)) { const m = d.match(/^\[([a-z]+)\]$/); if (m && R[m[1]]) el.append(ikon(m[1], s)); else if (d) el.append(d); } return el; }
