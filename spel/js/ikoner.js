@@ -1,0 +1,30 @@
+// Ikonerna: 16×16 bildpunkter, ritade i kod. ikon('mynt') ger ett element som kan stå i en text eller på en knapp.
+import { F, KANT, bild, ramp } from './rita.js';
+import { ritaDjur, spec } from './gosedjur.js';
+const S = F.sten;
+const R = {
+  mynt: (A) => { A.boll(8, 8, 6, 6.4, F.guld); A.ruta(7, 5, 2, 6, F.guld[3]); A.ruta(7, 5, 1, 6, F.guld[0]); },
+  juvel: (A) => { A.fyrkant([[3, 6], [6, 2], [10, 2], [13, 6], [8, 14]], F.hav[1]); A.fyrkant([[6, 6], [10, 6], [8, 13]], F.hav[0]); A.ruta(6, 3, 4, 2, 0xd4f8ee); A.fyrkant([[10, 6], [13, 6], [8, 14]], F.hav[2]); },
+  stjarna: (A) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 3 : 7; p.push([8 + Math.cos(a) * r, 8.4 + Math.sin(a) * r]); } A.fyrkant(p, (x, y) => (x + y < 14 ? F.guld[1] : F.guld[2])); },
+  klo: (A) => { A.ruta(7, 0, 2, 4, S[2]); A.lada(4, 3, 8, 4, F.guld); A.linje(4, 7, 1, 10, F.guld[2], 2); A.linje(1, 10, 4, 14, F.guld[3], 2); A.linje(11, 7, 14, 10, F.guld[2], 2); A.linje(14, 10, 11, 14, F.guld[3], 2); A.boll(8, 12, 2.6, 2.6, F.rosa); },
+  hall: (A) => { A.fyrkant([[1, 6], [8, 1], [15, 6]], F.rod[1]); A.ruta(2, 6, 12, 8, F.gradde[1]); for (let i = 0; i < 4; i++) A.ruta(2 + i * 3, 6, i % 2 ? 3 : 3, 3, i % 2 ? F.gradde[0] : F.rod[2]); A.ruta(6, 9, 4, 5, F.tra[3]); },
+  hylla: (A) => { A.lada(1, 1, 14, 14, F.tra); A.ruta(3, 3, 10, 4, F.plommon[2]); A.ruta(3, 9, 10, 4, F.plommon[2]); A.boll(5, 5, 2, 2, F.bla); A.boll(10, 5, 2, 2, F.rosa); A.boll(7, 11, 2, 2, F.guld); },
+  butik: (A) => { A.lada(2, 5, 12, 10, F.hav); A.linje(5, 5, 5, 2, F.gradde[1]); A.linje(11, 5, 11, 2, F.gradde[1]); A.ruta(5, 1, 7, 1, F.gradde[1]); A.boll(8, 10, 2.6, 2.6, F.guld); },
+  vanner: (A) => { A.boll(5, 5, 3, 3, ramp(24, 50, 66)); A.ruta(1, 9, 8, 6, F.rod[2]); A.boll(11, 6, 3, 3, ramp(22, 40, 42)); A.ruta(8, 10, 7, 5, F.bla[2]); A.boll(5, 3, 3, 2, F.tra); A.boll(11, 4, 3, 2, [KANT, KANT, F.plommon[3], KANT, KANT]); },
+  kugg: (A) => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; A.ruta(Math.round(7 + Math.cos(a) * 5.4), Math.round(7 + Math.sin(a) * 5.4), 3, 3, S[1]); } A.boll(8, 8, 5, 5, S); A.boll(8, 8, 2, 2, F.plommon, { platt: 3 }); },
+  dag: (A) => { A.lada(2, 3, 12, 12, F.gradde); A.ruta(2, 3, 12, 4, F.rod[1]); A.ruta(4, 1, 2, 4, S[1]); A.ruta(10, 1, 2, 4, S[1]); A.fyrkant([[5, 10], [7, 12], [12, 8], [12, 10], [7, 14], [5, 12]], F.gron[2]); },
+  gava: (A) => { A.lada(2, 6, 12, 9, F.rosa); A.lada(1, 5, 14, 3, F.rosa); A.ruta(7, 5, 2, 10, F.gradde[0]); A.boll(5, 3, 2.4, 1.8, F.gradde); A.boll(11, 3, 2.4, 1.8, F.gradde); },
+  klocka: (A) => { A.boll(8, 8, 6.4, 6.4, F.gradde); A.linje(8, 8, 8, 4, KANT); A.linje(8, 8, 11, 9, KANT); }, las: (A) => { A.ruta(5, 2, 6, 1, S[1]); A.ruta(4, 3, 2, 5, S[1]); A.ruta(10, 3, 2, 5, S[2]); A.lada(3, 7, 10, 8, F.guld); A.ruta(7, 10, 2, 3, KANT); },
+  bock: (A) => A.fyrkant([[2, 8], [4, 6], [7, 9], [12, 3], [14, 5], [7, 13]], F.gron[2]), kryss: (A) => { A.linje(4, 4, 11, 11, F.gradde[1], 2); A.linje(11, 4, 4, 11, F.gradde[1], 2); }, vanster: (A) => A.fyrkant([[11, 1], [11, 15], [3, 8]], F.gradde[1]), hoger: (A) => A.fyrkant([[5, 1], [5, 15], [13, 8]], F.gradde[1]),
+  ner: (A) => { A.ruta(6, 1, 4, 7, F.gradde[1]); A.fyrkant([[2, 8], [14, 8], [8, 15]], F.gradde[1]); }, tyg: (A) => { A.lada(2, 4, 12, 9, F.lila); for (let i = 0; i < 5; i++) A.ruta(3 + i * 2, 5, 1, 1, F.gradde[0]); A.linje(12, 2, 5, 12, S[0]); }, pokal: (A) => { A.fyrkant([[4, 2], [12, 2], [10, 9], [6, 9]], F.guld[1]); A.ram?.(); A.ruta(2, 3, 2, 3, F.guld[2]); A.ruta(12, 3, 2, 3, F.guld[3]); A.ruta(7, 9, 2, 3, F.guld[3]); A.ruta(5, 12, 6, 2, F.tra[2]); },
+  hjarta: (A) => { A.boll(5, 5.4, 3.2, 3, F.rod); A.boll(11, 5.4, 3.2, 3, F.rod); A.fyrkant([[2, 7], [14, 7], [8, 14]], F.rod[2]); }, rusning: (A) => { A.fyrkant([[9, 0], [3, 9], [7, 9], [6, 16], [13, 6], [9, 6]], F.guld[1]); }, not: (A) => { A.ruta(6, 2, 7, 2, F.gradde[1]); A.ruta(6, 2, 1, 10, F.gradde[1]); A.ruta(12, 2, 1, 8, F.gradde[1]); A.boll(5, 12, 2.4, 2, F.gradde); A.boll(11, 10, 2.4, 2, F.gradde); },
+  ljud: (A) => { A.fyrkant([[2, 6], [5, 6], [9, 2], [9, 14], [5, 10], [2, 10]], F.gradde[1]); A.linje(12, 5, 13, 8, F.gradde[1]); A.linje(13, 8, 12, 11, F.gradde[1]); }, resa: (A) => { A.lada(2, 5, 12, 9, F.tra); A.ruta(6, 3, 4, 2, F.tra[3]); A.ruta(2, 9, 12, 1, F.guld[1]); }, dela: (A) => { A.lada(3, 7, 10, 8, F.gradde); A.ruta(7, 2, 2, 9, F.bla[2]); A.fyrkant([[4, 5], [12, 5], [8, 0]], F.bla[2]); },
+  uggla: (A) => { A.boll(8, 9, 6.6, 6, ramp(26, 40, 46)); A.fyrkant([[1, 6], [2, 0], [6, 4]], ramp(26, 40, 46)[2]); A.fyrkant([[15, 6], [14, 0], [10, 4]], ramp(26, 40, 46)[3]); A.boll(5, 8, 3, 3, F.gradde, { platt: 1 }); A.boll(11, 8, 3, 3, F.gradde, { platt: 1 }); A.ruta(4, 7, 2, 3, KANT); A.ruta(10, 7, 2, 3, KANT); A.fyrkant([[7, 9], [9, 9], [8, 13]], F.guld[2]); },
+  djur: (A) => ritaDjur(A, spec('puddle.0'), 8, 8, 0.56), pensel: (A) => { A.linje(13, 2, 7, 8, F.tra[1], 2); A.boll(5, 11, 3, 3, F.rosa); }, kikare: (A) => { A.boll(7, 7, 5, 5, S); A.boll(7, 7, 3.4, 3.4, F.bla); A.linje(11, 11, 14, 14, F.tra[2], 2); },
+};
+export const ikonbild = (k) => bild(`ik:${k}`, 18, 18, (A) => { R[k]({ __proto__: A, satt: (x, y, c, a) => A.satt(x + 1, y + 1, c, a), las: (x, y) => A.las(x + 1, y + 1) }); A.kontur(); });
+// en duk att lägga i sidan. s = bildpunkternas storlek i skärmpunkter
+export function rit(b, s = 2, klass = '') { const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); c.style.width = b.width * s + 'px'; c.style.height = b.height * s + 'px'; if (klass) c.className = klass; c.setAttribute('aria-hidden', 'true'); return c; }
+export const ikon = (k, s = 2, klass = 'ik') => rit(ikonbild(k), s, klass);
+// ikoner mitt i text: «[mynt] 40» → bild + 40
+export function medIkoner(el, text, s = 1) { el.textContent = ''; for (const d of String(text).split(/(\[[a-z]+\])/)) { const m = d.match(/^\[([a-z]+)\]$/); if (m && R[m[1]]) el.append(ikon(m[1], s)); else if (d) el.append(d); } return el; }
